@@ -1,0 +1,16 @@
+.lake/
+replay/
+*.ndjson
+*.zst
+*.zip
+*.olean
+*.ilean
+*.o
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*

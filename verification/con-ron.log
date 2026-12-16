@@ -1,0 +1,26 @@
+con-ron: parse done: 204566 fold records — the file's 204566, 0 built-in prelude records synthesised; store 93308716 expression, 13275 level, 1356744 name nodes t=58.598s (parse 58.598s)
+con-ron: install 0/204566 inductive Eq t=58.641s
+con-ron: install 20000/204566 theorem _private.Mathlib.LinearAlgebra.LinearIndependent.Defs.0.LinearIndependent.of_subsingleton'._simp_1_1 t=60.007s
+con-ron: install 40000/204566 theorem EMetric.mem_nhdsWithin_iff t=62.005s
+con-ron: install 60000/204566 theorem FractionalIdeal.isFractional_of_le t=63.624s
+con-ron: install 80000/204566 theorem Ideal.Filtration.submodule._proof_3 t=65.436s
+con-ron: install 100000/204566 theorem IsAlgebraic.ringHom_of_comp_eq t=67.397s
+con-ron: install 120000/204566 theorem MvPowerSeries.HasSubst.X t=69.419s
+con-ron: install 140000/204566 theorem Rat.num_add t=72.189s
+con-ron: install 160000/204566 theorem TopCat.pullbackConeIsLimit._proof_2 t=75.966s
+con-ron: install 180000/204566 theorem tiltTheory._proof_2 t=78.075s
+con-ron: install 200000/204566 theorem Lift.KummerChart.PairingSide.exists_relLength_deepConstants_le._proof_1_24 t=85.088s
+con-ron: install done: 204566/204566 declarations installed, 202127 checks pending; store 95624341 expression (95624341 persistent), 16739 level, 1361342 name nodes t=86.911s (install 28.313s)
+con-ron: check 20000/202127 theorem LinearMap.add_apply t=88.010s
+con-ron: check 40000/202127 theorem ContDiffWithinAt.analyticWithinAt t=90.298s
+con-ron: check 60000/202127 theorem CategoryTheory.NatTrans.mk._proof_2 t=93.925s
+con-ron: check 80000/202127 theorem QuotientGroup.con.eq_1 t=98.972s
+con-ron: check 100000/202127 theorem Equiv.toIso_hom_hom_apply t=106.327s
+con-ron: check 120000/202127 definition Space.VacuumExpansion.casesOn t=115.648s
+con-ron: check 140000/202127 theorem MeasureTheory.MemLp.integrable_norm_pow' t=141.420s
+con-ron: check 160000/202127 theorem AlgebraicGeometry.isAffine_Spec t=164.772s
+con-ron: check 180000/202127 theorem IsBijOnCompletion.linearMap_comp_bijective._simp_1_3 t=174.896s
+con-ron: check 200000/202127 theorem Data.IsShortSum.bind._proof_1_5 t=214.153s
+con-ron: check done: 202127/202127 t=223.381s (check 136.470s)
+con-ron: done: parse 58.598s, install 28.313s, check 136.470s, 7 workers t=223.381s
+con-ron: accepted 204566 declarations (--verified)

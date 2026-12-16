@@ -1,0 +1,13 @@
+{"in":15,"str":{"pre":0,"str":"Quot"}}
+{"in":2774,"str":{"pre":0,"str":"propext"}}
+{"axiom":{"isUnsafe":false,"levelParams":[],"name":2774,"type":14083}}
+{"in":3159,"str":{"pre":15,"str":"sound"}}
+{"axiom":{"isUnsafe":false,"levelParams":[11],"name":3159,"type":16311}}
+{"in":5097,"str":{"pre":0,"str":"Classical"}}
+{"in":5098,"str":{"pre":5097,"str":"choice"}}
+{"axiom":{"isUnsafe":false,"levelParams":[11],"name":5098,"type":39115}}
+{"in":328854,"str":{"pre":0,"str":"RiemannHypothesis"}}
+{"def":{"all":[328854],"hints":{"regular":52},"levelParams":[],"name":328854,"safety":"safe","type":3,"value":6114949}}
+{"in":1356735,"str":{"pre":0,"str":"riemannHypothesis"}}
+{"const":{"name":328854,"us":[]},"ie":93308009}
+{"thm":{"all":[1356735],"levelParams":[],"name":1356735,"type":93308009,"value":93308964}}

@@ -1,0 +1,149 @@
+diff --git a/src/Main.lean b/src/Main.lean
+index a5d8389..4cc8124 100644
+--- a/src/Main.lean
++++ b/src/Main.lean
+@@ -1,13 +1,35 @@
++-- Modified from the compact edition by specialising the endgame to ordinary RH.
+ import New.Main
+--- The proof is Levent Alpöge's, with Claude.
+ 
+-theorem riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh
++open DirichletCharacter Real Finset Filter Data Parameters ZMod Module
+ 
+-theorem riemannZeta_eq_zero_re : RiemannZetaZerosOnLine := riemannHypothesis
++/-- Only the unit character modulo one is required. Keep the arithmetic proof
++parametric during elaboration, then apply it at (1, 1) before the reflection step. -/
++private theorem rightOfHalf :
++    ∀ ρ : ℂ, 1 / 2 < ρ.re → ((1 : DirichletCharacter ℂ 1) ≠ 1 ∨ ρ ≠ 1) →
++      DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1) ρ ≠ 0 := by
++  refine (show ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
++    1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0 from ?_) 1 1
++  exact fun q _ χ ρ hρ pole zero ↦ by
++    -- `51` gives `ε < 1 / 100` and `8 ε + 1 / 2 < re ρ`
++    set ε := (ρ.re ⊓ 1 - 2⁻¹) / 51
++    -- pass to the modulus `N₀ = 18480 q` and the class `N₀ / 2 - 1`, whose square is `1`
++    have induced : entireL (χ.changeLevel (dvd_mul_left q 18480)) ρ = 0 := by
++      rw [entireL]
++      grind [LFunction_changeLevel, changeLevel_eq_one_iff]
++    refine entireL_ne_zero_of_primeError_le (β := 8 * ε + 2⁻¹) (by grind)
++      (.of_mul_eq_one (9240 * q - 1) (by grind [natCast_self (18480 * q)]) :
++      IsUnit (9240 * q - 1 : ZMod (_ * q))) (fun d h ↦ ?_) ρ (by grind) _ induced
++    -- each prime `d` of the class gives parameters, and `eventually_primeError_le_rpow` is the bound
++    -- that is asked for
++    let P := mk _ d ⟨q, rfl⟩ d.2 (by
++      simp [← natCast_eq_zero_iff, h]; norm_cast; simp [↓natCast_eq_zero_iff, ← mul_assoc,
++        mul_dvd_mul_iff_right])
++    exact ⟨⟨P.instHeegD.2, (P.coprime_N₁_d 0).coprime_mul_right⟩,
++      eventually_primeError_le_rpow P (by grind)⟩
+ 
+-theorem LFunction_ne_zero_of_half_lt_re : DirichletLNonvanishingRightOfHalf := New.grh
+-
+-theorem LFunction_eq_zero_re : DirichletLZerosOnLine := New.zeros_on_line New.grh
+-
+-theorem LFunction_eq_zero_re_of_isPrimitive : PrimitiveDirichletLZerosOnLine :=
+-  fun N _ χ _ ↦ LFunction_eq_zero_re N χ
++/-- Reflect a putative zero in the critical line and exclude the gamma poles. -/
++theorem riemannHypothesis : RiemannHypothesis := fun s ↦ by
++  obtain _ := rightOfHalf s, rightOfHalf (1 - s), @Nat.or_exists_add_one, riemannZeta_zero
++  simp_all
++  grind [riemannZeta_def_of_ne_zero, completedRiemannZeta_one_sub, Complex.Gammaℝ_eq_zero_iff]
+diff --git a/src/New/Main.lean b/src/New/Main.lean
+index 198ed5b..6bb12c2 100644
+--- a/src/New/Main.lean
++++ b/src/New/Main.lean
+@@ -1,4 +1,4 @@
+-import Statements
++-- Modified for ordinary RH. The proof ends here at the one-sided prime bound.
+ import New.Data.DataExist
+ import New.Endgame.LongForms
+ 
+@@ -12,15 +12,8 @@ The Gelfond–Schnirelman method in prime number theory, 2005; Granville–Stark
+ zeros, 2000; Bombieri, Counting points on curves over finite fields, Sém. Bourbaki 430, 1973; van
+ Frankenhuijsen, The Riemann hypothesis for function fields over a finite field, 2008.
+ 
+-No Dirichlet L-function vanishes in Re s > 1/2. For every Dirichlet character χ of any modulus,
+-L(s,χ) ≠ 0 when Re s > 1/2 (with s ≠ 1 if χ is principal), so by the functional equation the
+-non-trivial zeros of ζ and of all Dirichlet L-functions lie on Re s = 1/2, which is the Riemann
+-hypothesis and its generalisation and the final result of the argument. Related work: Bombieri,
+-Counting points on curves over finite fields, Sém. Bourbaki 430, 1973; Weil, Sur les courbes
+-algébriques, 1948.
+-
+-This file: The inequality (⋆) from Theorems A to C; the one-sided bound; GRH. Zeros lie on the
+-critical line, given non-vanishing right of one half. -/
++Here we only need the nonvanishing estimate for the trivial character of modulus one.
++The final specialisation and the zeta functional equation are in Main.lean. -/
+ 
+ open DirichletCharacter Real Finset Filter Data Parameters ZMod Module
+ 
+@@ -72,7 +65,7 @@ Analysis:
+   at some `log x₁ ∈ [t, t²]`
+ * `entireL_ne_zero_of_primeError_le` (`New.Endgame.OneSidedCriterion`): Landau's lemma
+ 
+-Deduction (this file): `star_inequality`, then `eventually_primeError_le_rpow`, then `grh`.
++This file derives `eventually_primeError_le_rpow` from `star_inequality`.
+ 
+ What cancels, and where:
+ * `𝖴` (`dirCost`), as `h_main`: upper bound against lower bound; `star_inequality`, last step
+@@ -165,40 +158,3 @@ lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6
+       (-(1e6 * D.logX)) := by grw [star_inequality, w]
+     -- the first term is `f log⁵ b / (m #thick) ≤ φ(N₀) log⁶ b / √x`, and `log b = x ^ ε`
+     _ ≤ _ := D'.le_of_hasLogBound (by grind)
+-
+-/-- The generalised Riemann hypothesis for Dirichlet L-functions, in half-plane form: for every
+-N ≥ 1 and every Dirichlet character χ mod N, L(s, χ) ≠ 0 when Re s > 1/2, the pole s = 1 of the
+-principal character excepted.
+-
+-No Dirichlet L-function vanishes in Re s > 1/2. -/
+-lemma New.grh : DirichletLNonvanishingRightOfHalf := fun q _ χ ρ hρ pole zero ↦ by
+-  -- `51` gives `ε < 1 / 100` and `8 ε + 1 / 2 < re ρ`
+-  set ε := (ρ.re ⊓ 1 - 2⁻¹) / 51
+-  -- pass to the modulus `N₀ = 18480 q` and the class `N₀ / 2 - 1`, whose square is `1`
+-  have induced : entireL (χ.changeLevel (dvd_mul_left q 18480)) ρ = 0 := by
+-    rw [entireL]
+-    grind [LFunction_changeLevel, changeLevel_eq_one_iff]
+-  refine entireL_ne_zero_of_primeError_le (β := 8 * ε + 2⁻¹) (by grind)
+-    (.of_mul_eq_one (9240 * q - 1) (by grind [natCast_self (18480 * q)]) :
+-    IsUnit (9240 * q - 1 : ZMod (_ * q))) (fun d h ↦ ?_) ρ (by grind) _ induced
+-  -- each prime `d` of the class gives parameters, and `eventually_primeError_le_rpow` is the bound
+-  -- that is asked for
+-  let P := mk _ d ⟨q, rfl⟩ d.2 (by
+-    simp [← natCast_eq_zero_iff, h]; norm_cast; simp [↓natCast_eq_zero_iff, ← mul_assoc,
+-      mul_dvd_mul_iff_right])
+-  exact ⟨⟨P.instHeegD.2, (P.coprime_N₁_d 0).coprime_mul_right⟩,
+-    eventually_primeError_le_rpow P (by grind)⟩
+-
+-/-- Assume h: no Dirichlet L-function vanishes in Re s > 1/2 (the pole at s = 1 excepted). Then GRH
+-holds: for χ of any modulus, every zero of L(s, χ) with 0 < Re s < 1 has Re s = 1/2. -/
+-lemma New.zeros_on_line (h : DirichletLNonvanishingRightOfHalf) : DirichletLZerosOnLine :=
+-  fun N _ ↦ by grind [h N, Complex.one_re, Complex.sub_re, → LFunction_one_sub_eq_zero,
+-  Complex.ext_iff, DirichletCharacter.gammaFactor, Complex.Gammaℝ_ne_zero_of_re_pos]
+-
+-/-- Assume h: no Dirichlet L-function vanishes in Re s > 1/2 (the pole at s = 1 excepted). Then
+-the Riemann hypothesis holds: every zero s ≠ 1 of ζ other than −2, −4, … has Re s = 1/2. -/
+-lemma New.zeta_zeros_on_line (h : DirichletLNonvanishingRightOfHalf) :
+-    RiemannZetaZerosOnLine := fun s ↦ by
+-  obtain _ := h 1 1 s, h 1 1 (1 - s), @Nat.or_exists_add_one, riemannZeta_zero
+-  simp_all
+-  grind [riemannZeta_def_of_ne_zero, completedRiemannZeta_one_sub, Complex.Gammaℝ_eq_zero_iff]
+diff --git a/src/Statements.lean b/src/Statements.lean
+deleted file mode 100644
+index 1cd1bce..0000000
+--- a/src/Statements.lean
++++ /dev/null
+@@ -1,16 +0,0 @@
+-import Mathlib
+-
+-def RiemannZetaZerosOnLine : Prop :=
+-  ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * ((n : ℂ) + 1)) → s ≠ 1 → s.re = 1 / 2
+-
+-def DirichletLNonvanishingRightOfHalf : Prop :=
+-  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
+-    1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0
+-
+-def DirichletLZerosOnLine : Prop :=
+-  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
+-    0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
+-
+-def PrimitiveDirichletLZerosOnLine : Prop :=
+-  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive →
+-    ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
