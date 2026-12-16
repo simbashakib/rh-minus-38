@@ -2,7 +2,7 @@
 
 Alpöge and Claude wrote 17,374,215 lines of Lean. Sernau and collaborators got the same five results into 112,827.
 
-I asked GPT to keep just the Riemann hypothesis. We saved **38 lines**.
+We saved **38 lines**.
 
 Eleven of them were blank.
 
